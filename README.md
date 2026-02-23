@@ -4,39 +4,60 @@ A minimal macOS agent app that intercepts all HTTP/HTTPS URLs, copies them to cl
 
 ## Overview
 
-| Feature           | Detail                                                          |
-| ----------------- | --------------------------------------------------------------- |
-| **App type**      | Background agent (no Dock icon) via `LSUIElement`               |
+| Feature           | Detail                                                                   |
+| ----------------- | ------------------------------------------------------------------------ |
+| **App type**      | Background agent (no Dock icon) via `LSUIElement`                        |
 | **URL handling**  | Registers as default web browser for http/https and intercepts all links |
-| **User feedback** | Alert dialog with selectable URL text                            |
-| **Preferences**   | Boolean toggles via status-bar menu                             |
-| **Network**       | Zero network requests                                           |
-| **Disk storage**  | None (only `UserDefaults` booleans)                             |
+| **User feedback** | Alert dialog with selectable URL text                                    |
+| **Preferences**   | Boolean toggles via status-bar menu                                      |
+| **Network**       | Zero network requests                                                    |
+| **Disk storage**  | None (only `UserDefaults` booleans)                                      |
 
 ## Prerequisites
 
 - macOS 12+ (Monterey or later)
 - Xcode Command Line Tools: `xcode-select --install`
 
-## Build
+## Build & Install
 
 ```bash
 git clone https://github.com/Neison32/link-catcher-macos.git
 cd link-catcher-macos
 make build
-```
-
-The built app bundle appears at `build/LinkCatcherAgent.app`.
-
-> **Note:** The build uses a `vfs-overlay.yaml` to work around a [known CLT bug](https://github.com/apple/swift/issues/64023) where `SwiftBridging` module is defined twice. If you have full Xcode installed, you can remove `-vfsoverlay vfs-overlay.yaml` from the Makefile.
-
-## Install
-
-```bash
 make install
 ```
 
-This copies the app to `/Applications/`, registers it with Launch Services, and prints a reminder to set it as the default browser.
+The built app bundle appears at `build/LinkCatcherAgent.app`.
+`make install` copies it to `/Applications/`, registers it with Launch Services, and prints a reminder to set it as the default browser.
+
+> **Note:** The build uses a `vfs-overlay.yaml` to work around a [known CLT bug](https://github.com/apple/swift/issues/64023) where `SwiftBridging` module is defined twice. If you have full Xcode installed, you can remove `-vfsoverlay vfs-overlay.yaml` from the Makefile.
+
+## Makefile Commands
+
+| Command          | What it does                                                                   |
+| ---------------- | ------------------------------------------------------------------------------ |
+| `make build`     | Compiles Swift sources into `build/LinkCatcherAgent.app`                       |
+| `make install`   | Copies the built app to `/Applications/` and registers it with Launch Services |
+| `make uninstall` | Removes the app from `/Applications/`                                          |
+| `make clean`     | Deletes the `build/` directory                                                 |
+
+## Development Workflow
+
+After making changes to the source code, run the full update cycle:
+
+```bash
+make clean        # Remove old build artifacts
+make build        # Compile the updated sources
+make install      # Copy the new build to /Applications
+```
+
+> **When do I need to rebuild?** Only when you change `.swift` files, `Info.plist`, or `vfs-overlay.yaml`. Changes to `README.md`, `LICENSE`, or `.gitignore` do **not** require a rebuild.
+
+To completely remove the app:
+
+```bash
+make uninstall
+```
 
 ## Set as Default Browser
 
@@ -79,10 +100,10 @@ open "https://example.com"
 
 A 🔗 icon (or SF Symbol `link.badge.plus`) in the menu bar provides toggles:
 
-| Menu Item                           | Default | Effect                                        |
-| ----------------------------------- | ------- | --------------------------------------------- |
-| Auto-Copy URL to Clipboard          | ✅ ON   | Copy intercepted URLs to clipboard on arrival |
-| Quit LinkCatcherAgent               | —       | Terminates the agent                          |
+| Menu Item                  | Default | Effect                                        |
+| -------------------------- | ------- | --------------------------------------------- |
+| Auto-Copy URL to Clipboard | ✅ ON   | Copy intercepted URLs to clipboard on arrival |
+| Quit LinkCatcherAgent      | —       | Terminates the agent                          |
 
 > **Tip:** The app always uses dialog mode so the full URL is visible and selectable every time.
 
@@ -92,11 +113,7 @@ A 🔗 icon (or SF Symbol `link.badge.plus`) in the menu bar provides toggles:
 2. Go to **Desktop & Dock**
 3. Change **Default web browser** back to **Safari** or **Google Chrome**
 
-To fully remove:
-
-```bash
-make uninstall
-```
+To fully remove the app, run `make uninstall` (see [Makefile Commands](#makefile-commands) above).
 
 ## File Structure
 

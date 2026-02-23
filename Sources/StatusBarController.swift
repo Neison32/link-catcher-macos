@@ -6,8 +6,6 @@ final class StatusBarController {
     private var statusItem: NSStatusItem!
 
     // Menu items that reflect preference state
-    private var oauthOnlyItem: NSMenuItem!
-    private var showDialogItem: NSMenuItem!
     private var autoCopyItem: NSMenuItem!
 
     init() {
@@ -30,24 +28,6 @@ final class StatusBarController {
         let menu = NSMenu()
 
         // --- Preference toggles ---
-
-        oauthOnlyItem = NSMenuItem(
-            title: "Only Intercept OAuth-like URLs",
-            action: #selector(toggleOAuthOnly),
-            keyEquivalent: ""
-        )
-        oauthOnlyItem.target = self
-        oauthOnlyItem.state = UserDefaults.standard.bool(forKey: "onlyInterceptOAuth") ? .on : .off
-        menu.addItem(oauthOnlyItem)
-
-        showDialogItem = NSMenuItem(
-            title: "Show Dialog Instead of Notification",
-            action: #selector(toggleShowDialog),
-            keyEquivalent: ""
-        )
-        showDialogItem.target = self
-        showDialogItem.state = UserDefaults.standard.bool(forKey: "showDialog") ? .on : .off
-        menu.addItem(showDialogItem)
 
         autoCopyItem = NSMenuItem(
             title: "Auto-Copy URL to Clipboard",
@@ -74,18 +54,6 @@ final class StatusBarController {
     }
 
     // MARK: - Toggle Actions
-
-    @objc private func toggleOAuthOnly() {
-        let current = UserDefaults.standard.bool(forKey: "onlyInterceptOAuth")
-        UserDefaults.standard.set(!current, forKey: "onlyInterceptOAuth")
-        oauthOnlyItem.state = !current ? .on : .off
-    }
-
-    @objc private func toggleShowDialog() {
-        let current = UserDefaults.standard.bool(forKey: "showDialog")
-        UserDefaults.standard.set(!current, forKey: "showDialog")
-        showDialogItem.state = !current ? .on : .off
-    }
 
     @objc private func toggleAutoCopy() {
         let current = UserDefaults.standard.bool(forKey: "autoCopyOnOpen")

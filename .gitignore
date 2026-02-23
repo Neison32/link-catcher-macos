@@ -29,3 +29,10 @@ DerivedData/
 Packages/
 Package.pins
 Package.resolved
+
+# Environment files (safety net)
+.env
+.env.*
+
+# AI agent artifacts
+.gemini/

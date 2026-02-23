@@ -80,10 +80,5 @@
             </array>
         </dict>
     </array>
-
-    <!-- Notification style -->
-    <key>NSUserNotificationAlertStyle</key>
-    <string>alert</string>
-
 </dict>
 </plist>

@@ -1,11 +1,12 @@
 import AppKit
-import UserNotifications
 
-/// Main app delegate. Handles URL open events, clipboard, and notifications.
-final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCenterDelegate {
+/// Main app delegate. Handles URL open events, clipboard, and dialogs.
+final class AppDelegate: NSObject, NSApplicationDelegate {
+
+    /// Guard against extremely long URLs that could freeze the UI.
+    private static let maxURLDisplayLength = 10_000
 
     private var statusBarController: StatusBarController?
-    private var notificationsGranted = false
 
     // MARK: - Lifecycle
 
@@ -13,19 +14,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         // Register default preferences (booleans only)
         UserDefaults.standard.register(defaults: [
             "autoCopyOnOpen": true,
-            "onlyInterceptOAuth": false,
-            "showDialog": true,   // Dialog ON by default — works without notification permission
         ])
-
-        // Request notification permission (best-effort, not required)
-        let center = UNUserNotificationCenter.current()
-        center.delegate = self
-        center.requestAuthorization(options: [.alert, .sound]) { [weak self] granted, error in
-            self?.notificationsGranted = granted
-            if !granted {
-                NSLog("LinkCatcherAgent: notifications not granted — using dialog mode.")
-            }
-        }
 
         // Set up the menu bar status item
         statusBarController = StatusBarController()
@@ -48,34 +37,30 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
 
     private func handleURLs(_ urls: [URL]) {
         let autoCopy = UserDefaults.standard.bool(forKey: "autoCopyOnOpen")
-        let showDialog = UserDefaults.standard.bool(forKey: "showDialog")
-        let filterOn = UserDefaults.standard.bool(forKey: "onlyInterceptOAuth")
 
         for url in urls {
-            let urlString = url.absoluteString
-
-            // If OAuth-only filtering is ON and URL doesn't match, skip silently
-            if filterOn && !OAuthFilter.matches(url: url) {
-                NSLog("LinkCatcherAgent: skipped non-OAuth URL: \(urlString.prefix(100))")
+            // This app is intended to handle web links only.
+            guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else {
+                NSLog("LinkCatcherAgent: ignored non-http(s) URL scheme.")
                 continue
             }
 
-            // Always intercept: copy + notify
+            var urlString = url.absoluteString
+
+            // Truncate extremely long URLs to prevent UI issues
+            if urlString.count > Self.maxURLDisplayLength {
+                urlString = String(urlString.prefix(Self.maxURLDisplayLength)) + "… [truncated]"
+            }
+
+            // Always intercept: copy + dialog
             if autoCopy {
                 copyToClipboard(urlString)
             }
 
-            // Always show the dialog — it's the most reliable feedback
-            if showDialog {
-                showAlertDialog(urlString: urlString, wasCopied: autoCopy)
-            } else if notificationsGranted {
-                postNotification(urlString: urlString)
-            } else {
-                // Notifications not available and dialog off → force dialog anyway
-                showAlertDialog(urlString: urlString, wasCopied: autoCopy)
-            }
+            // Dialog is always used as the only user-facing output.
+            showAlertDialog(urlString: urlString, wasCopied: autoCopy)
 
-            NSLog("LinkCatcherAgent: intercepted URL: \(urlString.prefix(200))")
+            NSLog("LinkCatcherAgent: intercepted a URL.")
         }
     }
 
@@ -85,28 +70,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
         let pasteboard = NSPasteboard.general
         pasteboard.clearContents()
         pasteboard.setString(string, forType: .string)
-    }
-
-    // MARK: - User Notification (best-effort)
-
-    private func postNotification(urlString: String) {
-        let content = UNMutableNotificationContent()
-        content.title = "Link Intercepted"
-        content.body = String(urlString.prefix(200))
-        content.sound = .default
-        content.subtitle = "URL copied to clipboard"
-
-        let request = UNNotificationRequest(
-            identifier: UUID().uuidString,
-            content: content,
-            trigger: nil
-        )
-
-        UNUserNotificationCenter.current().add(request) { error in
-            if let error = error {
-                NSLog("LinkCatcherAgent: notification error: \(error)")
-            }
-        }
     }
 
     // MARK: - Alert Dialog (primary feedback)
@@ -163,8 +126,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                 withApplicationAt: safariURL,
                 configuration: config
             ) { _, error in
-                if let error = error {
-                    NSLog("LinkCatcherAgent: Safari open error: \(error)")
+                if error != nil {
+                    NSLog("LinkCatcherAgent: failed to open URL in Safari.")
                 }
             }
         } else {
@@ -177,15 +140,5 @@ final class AppDelegate: NSObject, NSApplicationDelegate, UNUserNotificationCent
                 ) { _, _ in }
             }
         }
-    }
-
-    // MARK: - UNUserNotificationCenterDelegate
-
-    func userNotificationCenter(
-        _ center: UNUserNotificationCenter,
-        willPresent notification: UNNotification,
-        withCompletionHandler completionHandler: @escaping (UNNotificationPresentationOptions) -> Void
-    ) {
-        completionHandler([.banner, .sound])
     }
 }

@@ -13,7 +13,7 @@ SWIFTC       = xcrun swiftc
 # VFS overlay fixes SwiftBridging module redefinition in Xcode CLT.
 # If you have full Xcode installed, you can remove -vfsoverlay.
 SWIFT_FLAGS  = -swift-version 5 -vfsoverlay vfs-overlay.yaml
-FRAMEWORKS   = -framework AppKit -framework UserNotifications
+FRAMEWORKS   = -framework AppKit
 
 .PHONY: all build clean install uninstall
 

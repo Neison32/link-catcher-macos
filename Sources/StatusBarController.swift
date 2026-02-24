@@ -42,6 +42,16 @@ final class StatusBarController {
 
         // --- Actions ---
 
+        let howItWorksItem = NSMenuItem(
+            title: "How It Works…",
+            action: #selector(showHowItWorks),
+            keyEquivalent: ""
+        )
+        howItWorksItem.target = self
+        menu.addItem(howItWorksItem)
+
+        menu.addItem(NSMenuItem.separator())
+
         let quitItem = NSMenuItem(
             title: "Quit Link Catcher",
             action: #selector(quitApp),
@@ -59,6 +69,12 @@ final class StatusBarController {
         let current = UserDefaults.standard.bool(forKey: "autoCopyOnOpen")
         UserDefaults.standard.set(!current, forKey: "autoCopyOnOpen")
         autoCopyItem.state = !current ? .on : .off
+    }
+
+    @objc private func showHowItWorks() {
+        if let delegate = NSApp.delegate as? AppDelegate {
+            delegate.showWelcomeDialog()
+        }
     }
 
     @objc private func quitApp() {

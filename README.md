@@ -34,13 +34,13 @@ The built app bundle appears at `build/LinkCatcher.app`.
 
 ## Makefile Commands
 
-| Command          | What it does                                                                   |
-| ---------------- | ------------------------------------------------------------------------------ |
-| `make build`     | Compiles Swift sources into `build/LinkCatcher.app`                            |
-| `make icon ICON=/abs/path/icon.jpeg` | Generates `Resources/AppIcon.icns` from a JPEG/PNG |
-| `make install`   | Copies the built app to `/Applications/` and registers it with Launch Services |
-| `make uninstall` | Removes the app from `/Applications/`                                          |
-| `make clean`     | Deletes the `build/` directory                                                 |
+| Command                              | What it does                                                                   |
+| ------------------------------------ | ------------------------------------------------------------------------------ |
+| `make build`                         | Compiles Swift sources into `build/LinkCatcher.app`                            |
+| `make icon ICON=/abs/path/icon.jpeg` | Generates `Resources/AppIcon.icns` from a JPEG/PNG                             |
+| `make install`                       | Copies the built app to `/Applications/` and registers it with Launch Services |
+| `make uninstall`                     | Removes the app from `/Applications/`                                          |
+| `make clean`                         | Deletes the `build/` directory                                                 |
 
 ## Development Workflow
 
@@ -75,6 +75,10 @@ Once set as default browser, **every** URL opened on your Mac flows through Link
 
 - **All URLs** are intercepted by default — a dialog is shown with the URL and it is auto-copied to clipboard.
 
+### Welcome Dialog
+
+When you open Link Catcher directly (from Finder, Spotlight, or the Dock) **without** an incoming URL, a welcome dialog appears explaining how the app works. It also offers a shortcut to open System Settings so you can set Link Catcher as your default browser.
+
 ### Alert Dialog
 
 When a URL is intercepted, a modal dialog appears with:
@@ -104,6 +108,7 @@ A 🔗 icon (or SF Symbol `link.badge.plus`) in the menu bar provides toggles:
 | Menu Item                  | Default | Effect                                        |
 | -------------------------- | ------- | --------------------------------------------- |
 | Auto-Copy URL to Clipboard | ✅ ON   | Copy intercepted URLs to clipboard on arrival |
+| How It Works…              | —       | Shows the welcome/info dialog                 |
 | Quit Link Catcher          | —       | Terminates the agent                          |
 
 > **Tip:** The app always uses dialog mode so the full URL is visible and selectable every time.

@@ -2,6 +2,10 @@
 build/
 .build/
 
+# Icon source files (used to generate AppIcon.icns)
+icon.jpeg
+icon_*.png
+
 # macOS
 .DS_Store
 *.swp

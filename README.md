@@ -1,4 +1,4 @@
-# LinkCatcherAgent
+# Link Catcher
 
 A minimal macOS agent app that intercepts all HTTP/HTTPS URLs, copies them to clipboard, and shows a dialog. No network requests, no data stored on disk.
 
@@ -27,7 +27,7 @@ make build
 make install
 ```
 
-The built app bundle appears at `build/LinkCatcherAgent.app`.
+The built app bundle appears at `build/LinkCatcher.app`.
 `make install` copies it to `/Applications/`, registers it with Launch Services, and prints a reminder to set it as the default browser.
 
 > **Note:** The build uses a `vfs-overlay.yaml` to work around a [known CLT bug](https://github.com/apple/swift/issues/64023) where `SwiftBridging` module is defined twice. If you have full Xcode installed, you can remove `-vfsoverlay vfs-overlay.yaml` from the Makefile.
@@ -36,7 +36,8 @@ The built app bundle appears at `build/LinkCatcherAgent.app`.
 
 | Command          | What it does                                                                   |
 | ---------------- | ------------------------------------------------------------------------------ |
-| `make build`     | Compiles Swift sources into `build/LinkCatcherAgent.app`                       |
+| `make build`     | Compiles Swift sources into `build/LinkCatcher.app`                            |
+| `make icon ICON=/abs/path/icon.jpeg` | Generates `Resources/AppIcon.icns` from a JPEG/PNG |
 | `make install`   | Copies the built app to `/Applications/` and registers it with Launch Services |
 | `make uninstall` | Removes the app from `/Applications/`                                          |
 | `make clean`     | Deletes the `build/` directory                                                 |
@@ -64,13 +65,13 @@ make uninstall
 1. Open **System Settings**
 2. Go to **Desktop & Dock**
 3. Find **Default web browser**
-4. Select **LinkCatcherAgent**
+4. Select **Link Catcher**
 
-> You may need to restart System Settings or log out/in for LinkCatcherAgent to appear in the list.
+> You may need to restart System Settings or log out/in for Link Catcher to appear in the list.
 
 ## Usage
 
-Once set as default browser, **every** URL opened on your Mac flows through LinkCatcherAgent:
+Once set as default browser, **every** URL opened on your Mac flows through Link Catcher:
 
 - **All URLs** are intercepted by default — a dialog is shown with the URL and it is auto-copied to clipboard.
 
@@ -103,7 +104,7 @@ A 🔗 icon (or SF Symbol `link.badge.plus`) in the menu bar provides toggles:
 | Menu Item                  | Default | Effect                                        |
 | -------------------------- | ------- | --------------------------------------------- |
 | Auto-Copy URL to Clipboard | ✅ ON   | Copy intercepted URLs to clipboard on arrival |
-| Quit LinkCatcherAgent      | —       | Terminates the agent                          |
+| Quit Link Catcher          | —       | Terminates the agent                          |
 
 > **Tip:** The app always uses dialog mode so the full URL is visible and selectable every time.
 
@@ -143,7 +144,7 @@ vfs-overlay.yaml               # CLT module-map fix (can remove with full Xcode)
 macOS opens http/https URL
         │
         ▼
-LinkCatcherAgent receives URL(s)
+Link Catcher receives URL(s)
   via application(_:open:)
         │
         ▼

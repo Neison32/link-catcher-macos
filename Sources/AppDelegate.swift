@@ -19,7 +19,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         // Set up the menu bar status item
         statusBarController = StatusBarController()
 
-        NSLog("LinkCatcherAgent: launched and ready.")
+        NSLog("Link Catcher: launched and ready.")
     }
 
     func applicationWillFinishLaunching(_ notification: Notification) {
@@ -41,7 +41,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         for url in urls {
             // This app is intended to handle web links only.
             guard let scheme = url.scheme?.lowercased(), scheme == "http" || scheme == "https" else {
-                NSLog("LinkCatcherAgent: ignored non-http(s) URL scheme.")
+                NSLog("Link Catcher: ignored non-http(s) URL scheme.")
                 continue
             }
 
@@ -60,7 +60,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             // Dialog is always used as the only user-facing output.
             showAlertDialog(urlString: urlString, wasCopied: autoCopy)
 
-            NSLog("LinkCatcherAgent: intercepted a URL.")
+            NSLog("Link Catcher: intercepted a URL.")
         }
     }
 
@@ -127,7 +127,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
                 configuration: config
             ) { _, error in
                 if error != nil {
-                    NSLog("LinkCatcherAgent: failed to open URL in Safari.")
+                    NSLog("Link Catcher: failed to open URL in Safari.")
                 }
             }
         } else {

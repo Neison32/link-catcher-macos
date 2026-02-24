@@ -1,6 +1,6 @@
 import AppKit
 
-// --- LinkCatcherAgent Bootstrap ---
+// --- Link Catcher Bootstrap ---
 // Agent app: no Dock icon, no window. Only a status-bar item.
 let app = NSApplication.shared
 app.setActivationPolicy(.accessory)

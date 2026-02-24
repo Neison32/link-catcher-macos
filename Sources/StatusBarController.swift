@@ -18,7 +18,7 @@ final class StatusBarController {
         statusItem = NSStatusBar.system.statusItem(withLength: NSStatusItem.variableLength)
 
         if let button = statusItem.button {
-            button.image = NSImage(systemSymbolName: "link.badge.plus", accessibilityDescription: "LinkCatcher")
+            button.image = NSImage(systemSymbolName: "link.badge.plus", accessibilityDescription: "Link Catcher")
             // Fallback for older macOS without SF Symbols
             if button.image == nil {
                 button.title = "🔗"
@@ -43,7 +43,7 @@ final class StatusBarController {
         // --- Actions ---
 
         let quitItem = NSMenuItem(
-            title: "Quit LinkCatcherAgent",
+            title: "Quit Link Catcher",
             action: #selector(quitApp),
             keyEquivalent: "q"
         )

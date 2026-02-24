@@ -6,7 +6,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
     /// Guard against extremely long URLs that could freeze the UI.
     private static let maxURLDisplayLength = 10_000
 
-    private var statusBarController: StatusBarController?
 
     /// Tracks whether a URL was received during launch.
     /// If false after the run loop settles, we show the welcome dialog.
@@ -19,9 +18,6 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
         UserDefaults.standard.register(defaults: [
             "autoCopyOnOpen": true,
         ])
-
-        // Set up the menu bar status item
-        statusBarController = StatusBarController()
 
         NSLog("Link Catcher: launched and ready.")
 
@@ -159,11 +155,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
 
             To activate, set Link Catcher as your default web browser in \
             System Settings → Desktop & Dock → Default web browser.
-
-            Look for the 🔗 icon in your menu bar for options.
             """
         alert.alertStyle = .informational
-        alert.addButton(withTitle: "OK")
+        alert.addButton(withTitle: "Quit")
         alert.addButton(withTitle: "Open System Settings")
 
         let response = alert.runModal()
@@ -175,8 +169,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate {
             }
         }
 
-        // Switch back to agent mode (hide from Dock)
-        NSApp.setActivationPolicy(.accessory)
+        // Quit the app — it only runs in the background for URL interception
+        NSApplication.shared.terminate(nil)
     }
 
     // MARK: - Forward to Safari
